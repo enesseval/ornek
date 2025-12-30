@@ -1,19 +1,21 @@
 import { useOnboardingStore } from '@/store/onboarding-store';
+import { useWordStore } from '@/store/word-store';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ChevronRight, Flag, Flame, Play, Search } from 'lucide-react-native';
-import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ChevronRight, Flag, Flame, Play, Search, Trash2 } from 'lucide-react-native';
+import { Alert, Image, ScrollView, Text, TextInput, TouchableOpacity, View, useColorScheme } from 'react-native';
+import { Swipeable } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const WORDS = [
-    { id: 1, word: 'Ephemeral', type: 'sıfat', def: 'Çok kısa süren, geçici.', eng: 'Lasting for a very short time.' },
-    { id: 2, word: 'Serendipity', type: 'isim', def: 'Şans eseri değerli bir şey bulma.', eng: 'Development of events by chance.' },
-    { id: 3, word: 'Petrichor', type: 'isim', def: 'Yağmur sonrası toprak kokusu.', eng: 'A pleasant smell after rain.' },
-    { id: 4, word: 'Luminous', type: 'sıfat', def: 'Parıltılı, ışık saçan.', eng: 'Full of or shedding light.' },
-];
+
 
 export default function HomeScreen() {
-    const { name } = useOnboardingStore();
+    const router = useRouter();
+    const { name, gender, profileImage } = useOnboardingStore();
+    const { words, removeWord } = useWordStore();
+    const colorScheme = useColorScheme();
+    const isDark = colorScheme === 'dark';
     return (
         <View className="flex-1 bg-background-light dark:bg-black">
             <StatusBar style="auto" />
@@ -30,9 +32,20 @@ export default function HomeScreen() {
                     </View>
 
                     {/* Profile Image */}
-                    <TouchableOpacity className="h-11 w-11 rounded-full overflow-hidden border-2 border-white dark:border-[#1C1C1E] shadow-sm">
+                    <TouchableOpacity
+                        onPress={() => router.push('/(tabs)/profile')}
+                        className="h-11 w-11 rounded-full overflow-hidden border-2 border-white dark:border-[#1C1C1E] shadow-sm"
+                    >
                         <Image
-                            source={{ uri: "https://lh3.googleusercontent.com/aida-public/AB6AXuDMjAhs3j-c7Bm2Ce0gpcG8d02Q5VnQec4eiFWkbzRsc5NaW-Yq0eRyYI39rXUniQOYFL5_cJbl1WFnjNHLyQNXxYKYGooYfAAEX3SeY9tnzy4SfK9DygKuCcwm9pTGhjIkvhCCreOQM7EDSn5nhu9eSgVoB1YxTcDHBzsy_2CCv6WW3eYqr_tdvdFAZafzUZnfX-KDRUUTkYH1XLsjl-v9MbCoGPfEFckPE8dtc7TqzuVDjugE-Hwi8HfhfjH5zeOzUqMIc3Lrtn8C" }}
+                            source={
+                                profileImage
+                                    ? { uri: profileImage }
+                                    : gender === 'female'
+                                        ? require('../../../assets/girl.png')
+                                        : gender === 'male'
+                                            ? require('../../../assets/boy.png')
+                                            : require('../../../assets/boy.png')
+                            }
                             className="w-full h-full"
                         />
                     </TouchableOpacity>
@@ -87,18 +100,36 @@ export default function HomeScreen() {
                 </View>
 
                 {/* Start Quiz Button */}
-                <TouchableOpacity className="w-full bg-primary h-20 rounded-[24px] relative overflow-hidden flex-row items-center justify-between px-6 shadow-lg shadow-primary/30 active:scale-[0.98] transition-transform mb-8">
-                    {/* Glow Fix */}
-                    <View className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
+                <View className="mb-8">
+                    <TouchableOpacity
+                        disabled={words.length < 10}
+                        className={`w-full h-20 rounded-[24px] relative overflow-hidden flex-row items-center px-6 shadow-lg transition-transform
+                            ${words.length < 10
+                                ? 'bg-gray-100 dark:bg-white/5 justify-center'
+                                : 'bg-primary shadow-primary/30 active:scale-[0.98] justify-between'
+                            }
+                        `}
+                    >
+                        {words.length >= 10 ? (
+                            <>
+                                {/* Glow Fix */}
+                                <View className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
 
-                    <View className="flex-row items-center gap-4">
-                        <View className="w-12 h-12 rounded-full bg-white/20 items-center justify-center border border-white/10">
-                            <Play size={24} color="white" fill="white" className="ml-1" />
-                        </View>
-                        <Text className="text-[19px] font-bold text-white tracking-tight">Quiz'e Başla</Text>
-                    </View>
-                    <ChevronRight size={24} color="white" className="opacity-70" />
-                </TouchableOpacity>
+                                <View className="flex-row items-center gap-4">
+                                    <View className="w-12 h-12 rounded-full bg-white/20 items-center justify-center border border-white/10">
+                                        <Play size={24} color="white" fill="white" className="ml-1" />
+                                    </View>
+                                    <Text className="text-[19px] font-bold text-white tracking-tight">Quiz'e Başla</Text>
+                                </View>
+                                <ChevronRight size={24} color="white" className="opacity-70" />
+                            </>
+                        ) : (
+                            <Text className="text-gray-400 dark:text-gray-500 text-[15px] font-medium text-center">
+                                Quiz için {10 - words.length} kelime daha eklemelisiniz
+                            </Text>
+                        )}
+                    </TouchableOpacity>
+                </View>
 
                 {/* My Vocabulary Header */}
                 <View className="mb-5">
@@ -130,24 +161,57 @@ export default function HomeScreen() {
                 </View>
 
                 {/* Word List */}
-                <View className="bg-white dark:bg-[#1C1C1E] rounded-[24px] shadow-sm border border-gray-100 dark:border-white/5 overflow-hidden">
-                    {WORDS.map((item, index) => (
-                        <TouchableOpacity
-                            key={item.id}
-                            className={`p-4 flex-row justify-between items-center active:bg-gray-50 dark:active:bg-white/5 ${index !== WORDS.length - 1 ? 'border-b border-gray-100 dark:border-white/5' : ''}`}
-                        >
-                            <View className="flex-1 pr-4">
-                                <View className="flex-row items-center gap-2 mb-1">
-                                    <Text className="text-[17px] font-bold text-text-primary dark:text-white">{item.word}</Text>
-                                    <View className="bg-gray-100 dark:bg-white/10 px-1.5 py-0.5 rounded">
-                                        <Text className="text-[11px] font-medium text-gray-500 dark:text-gray-400">{item.type}</Text>
-                                    </View>
-                                </View>
-                                <Text className="text-[14px] text-gray-500 dark:text-gray-400 line-clamp-1" numberOfLines={1}>{item.def}</Text>
+                <View className="pb-8">
+                    {words.length === 0 ? (
+                        <View className="bg-white dark:bg-[#1C1C1E] rounded-[24px] p-8 items-center justify-center shadow-sm border border-gray-100 dark:border-white/5">
+                            <Text className="text-gray-400 text-center">Henüz kelime eklemediniz.</Text>
+                        </View>
+                    ) : (
+                        words.map((item, index) => (
+                            <View key={item.id} className="mb-3 rounded-[20px] overflow-hidden shadow-sm bg-white dark:bg-[#1C1C1E] border border-gray-100 dark:border-white/5">
+                                <Swipeable
+                                    renderRightActions={(progress, dragX) => (
+                                        <View className="bg-red-500 justify-center items-end pr-6 w-24 h-full">
+                                            <TouchableOpacity
+                                                onPress={() => {
+                                                    Alert.alert(
+                                                        "Kelimeyi Sil",
+                                                        `"${item.text}" kelimesini silmek istediğinize emin misiniz?`,
+                                                        [
+                                                            { text: "Vazgeç", style: "cancel" },
+                                                            { text: "Sil", style: "destructive", onPress: () => removeWord(item.id) }
+                                                        ]
+                                                    );
+                                                }}
+                                                style={{ width: '100%', height: '100%', alignItems: 'flex-end', justifyContent: 'center' }}
+                                            >
+                                                <Trash2 size={24} color="white" />
+                                            </TouchableOpacity>
+                                        </View>
+                                    )}
+                                >
+                                    <TouchableOpacity
+                                        activeOpacity={0.7}
+                                        onPress={() => router.push(`/word/${item.id}`)}
+                                        className="p-5 flex-row justify-between items-center bg-white dark:bg-[#1C1C1E]"
+                                    >
+                                        <View className="flex-1 pr-4">
+                                            <View className="flex-row items-center gap-2 mb-1.5">
+                                                <Text className="text-[17px] font-bold text-text-primary dark:text-white">{item.text}</Text>
+                                                <View className="bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded-md">
+                                                    <Text className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase">{item.type}</Text>
+                                                </View>
+                                            </View>
+                                            <Text className="text-[14px] text-gray-500 dark:text-gray-400 line-clamp-1" numberOfLines={1}>{item.translation}</Text>
+                                        </View>
+                                        <View className="w-8 h-8 rounded-full bg-gray-50 dark:bg-white/5 items-center justify-center">
+                                            <ChevronRight size={18} color="#D1D5DB" className="dark:text-gray-600" />
+                                        </View>
+                                    </TouchableOpacity>
+                                </Swipeable>
                             </View>
-                            <ChevronRight size={20} color="#D1D5DB" className="dark:text-gray-600" />
-                        </TouchableOpacity>
-                    ))}
+                        ))
+                    )}
                 </View>
 
             </ScrollView>

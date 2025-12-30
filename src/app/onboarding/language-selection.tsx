@@ -9,10 +9,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 const LANGUAGES = [
     { code: 'tr-TR', label: 'Türkçe', flag: '🇹🇷' },
     { code: 'en-US', label: 'İngilizce', flag: '🇬🇧' },
-    { code: 'es-ES', label: 'İspanyolca', flag: '🇪🇸' },
-    { code: 'fr-FR', label: 'Fransızca', flag: '🇫🇷' },
     { code: 'de-DE', label: 'Almanca', flag: '🇩🇪' },
-    { code: 'it-IT', label: 'İtalyanca', flag: '🇮🇹' },
 ];
 
 export default function LanguageSelectionScreen() {

@@ -1,6 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface OnboardingState {
+    isOnboardingCompleted: boolean;
     nativeLanguage: string;
     targetLanguage: string;
     interests: string[];
@@ -9,7 +12,9 @@ interface OnboardingState {
     age: string;
     gender: string;
     goals: string[];
+    profileImage: string | null;
 
+    completeOnboarding: () => void;
     setNativeLanguage: (lang: string) => void;
     setTargetLanguage: (lang: string) => void;
     setInterests: (interests: string[]) => void;
@@ -18,24 +23,50 @@ interface OnboardingState {
     setAge: (age: string) => void;
     setGender: (gender: string) => void;
     setGoals: (goals: string[]) => void;
+    setProfileImage: (uri: string | null) => void;
+    reset: () => void;
 }
 
-export const useOnboardingStore = create<OnboardingState>((set) => ({
-    nativeLanguage: 'tr-TR', // Default to Turkish context since user requested Turkish app
-    targetLanguage: '',
-    interests: [],
-    level: null,
-    name: '',
-    age: '',
-    gender: '',
-    goals: [],
+export const useOnboardingStore = create<OnboardingState>()(
+    persist(
+        (set) => ({
+            isOnboardingCompleted: false,
+            nativeLanguage: 'tr-TR', // Default to Turkish context since user requested Turkish app
+            targetLanguage: '',
+            interests: [],
+            level: null,
+            name: '',
+            age: '',
+            gender: '',
+            goals: [],
+            profileImage: null,
 
-    setNativeLanguage: (lang) => set({ nativeLanguage: lang }),
-    setTargetLanguage: (lang) => set({ targetLanguage: lang }),
-    setInterests: (interests) => set({ interests }),
-    setLevel: (level) => set({ level }),
-    setName: (name) => set({ name }),
-    setAge: (age) => set({ age }),
-    setGender: (gender) => set({ gender }),
-    setGoals: (goals) => set({ goals }),
-}));
+            completeOnboarding: () => set({ isOnboardingCompleted: true }),
+            setNativeLanguage: (lang) => set({ nativeLanguage: lang }),
+            setTargetLanguage: (lang) => set({ targetLanguage: lang }),
+            setInterests: (interests) => set({ interests }),
+            setLevel: (level) => set({ level }),
+            setName: (name) => set({ name }),
+            setAge: (age) => set({ age }),
+            setGender: (gender) => set({ gender }),
+            setGoals: (goals) => set({ goals }),
+            setProfileImage: (uri) => set({ profileImage: uri }),
+            reset: () => set({
+                isOnboardingCompleted: false,
+                nativeLanguage: 'tr-TR',
+                targetLanguage: '',
+                interests: [],
+                level: null,
+                name: '',
+                age: '',
+                gender: '',
+                goals: [],
+                profileImage: null
+            }),
+        }),
+        {
+            name: 'onboarding-storage',
+            storage: createJSONStorage(() => AsyncStorage),
+        }
+    )
+);

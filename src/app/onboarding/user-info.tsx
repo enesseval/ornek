@@ -24,7 +24,7 @@ const GENDERS = [
 
 export default function UserInfoScreen() {
     const router = useRouter();
-    const { setName, setAge, setGender } = useOnboardingStore();
+    const { setName, setAge, setGender, completeOnboarding } = useOnboardingStore();
 
     const [name, setNameInput] = useState('');
     const [selectedAge, setSelectedAge] = useState<string | null>(null);
@@ -36,6 +36,7 @@ export default function UserInfoScreen() {
         setName(name.trim());
         setAge(selectedAge);
         setGender(selectedGender);
+        completeOnboarding();
 
         // Finish onboarding and go to tabs
         router.push('/(tabs)');
