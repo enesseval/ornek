@@ -3,12 +3,15 @@ import { useWordStore } from '@/store/word-store';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ChevronRight, Flag, Flame, Play, Search, Trash2 } from 'lucide-react-native';
-import { Alert, Image, ScrollView, Text, TextInput, TouchableOpacity, View, useColorScheme } from 'react-native';
+import { ArrowDownAZ, ArrowUpAZ, Calendar, ChevronRight, Flag, Flame, Play, Search, SlidersHorizontal, Trash2, X } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { Alert, Image, ScrollView, Text, TextInput, TouchableOpacity, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
+import RNPickerSelect from 'react-native-picker-select';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-
+type SortType = 'date_desc' | 'date_asc' | 'alpha_asc' | 'alpha_desc';
+type FilterType = 'all' | 'Noun' | 'Verb' | 'Adjective' | 'Adverb' | 'Phrase';
 
 export default function HomeScreen() {
     const router = useRouter();
@@ -16,6 +19,82 @@ export default function HomeScreen() {
     const { words, removeWord } = useWordStore();
     const colorScheme = useColorScheme();
     const isDark = colorScheme === 'dark';
+
+    // State for Search, Sort, and Filter
+    const [searchQuery, setSearchQuery] = useState('');
+    const [sortBy, setSortBy] = useState<SortType>('date_desc');
+    const [filterType, setFilterType] = useState<FilterType>('all');
+
+    // UI toggle states
+    const [showFilters, setShowFilters] = useState(false);
+
+    // Derived State: Filtered and Sorted Words
+    const filteredWords = useMemo(() => {
+        let result = [...words];
+
+        // 1. Search (Target word OR Meaning)
+        if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase().trim();
+            result = result.filter(w =>
+                w.text.toLowerCase().includes(query) ||
+                w.translation.toLowerCase().includes(query)
+            );
+        }
+
+        // 2. Filter by Type
+        if (filterType !== 'all') {
+            result = result.filter(w => w.type === filterType);
+        }
+
+        // 3. Sort
+        result.sort((a, b) => {
+            switch (sortBy) {
+                case 'date_desc':
+                    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                case 'date_asc':
+                    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+                case 'alpha_asc':
+                    return a.text.localeCompare(b.text);
+                case 'alpha_desc':
+                    return b.text.localeCompare(a.text);
+                default:
+                    return 0;
+            }
+        });
+
+        return result;
+    }, [words, searchQuery, sortBy, filterType]);
+
+    const toggleSort = () => {
+        const nextSort: Record<SortType, SortType> = {
+            'date_desc': 'date_asc',
+            'date_asc': 'alpha_asc',
+            'alpha_asc': 'alpha_desc',
+            'alpha_desc': 'date_desc'
+        };
+        setSortBy(nextSort[sortBy]);
+    };
+
+    const getSortLabel = () => {
+        switch (sortBy) {
+            case 'date_desc': return 'En Yeni';
+            case 'date_asc': return 'En Eski';
+            case 'alpha_asc': return 'A-Z';
+            case 'alpha_desc': return 'Z-A';
+        }
+    };
+
+    const scrollViewRef = React.useRef<ScrollView>(null);
+    const [sectionY, setSectionY] = useState(0);
+
+    const handleSearchFocus = () => {
+        if (scrollViewRef.current && sectionY > 0) {
+            scrollViewRef.current.scrollTo({ y: sectionY - 10, animated: true });
+        }
+    };
+
+    const { height } = useWindowDimensions();
+
     return (
         <View className="flex-1 bg-background-light dark:bg-black">
             <StatusBar style="auto" />
@@ -52,7 +131,14 @@ export default function HomeScreen() {
                 </View>
             </SafeAreaView>
 
-            <ScrollView className="flex-1 px-6" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+            <ScrollView
+                ref={scrollViewRef}
+                className="flex-1 px-6"
+                contentContainerStyle={{ paddingBottom: 100 }}
+                showsVerticalScrollIndicator={false}
+                stickyHeaderIndices={[3]} // Stick the My Vocabulary section
+
+            >
 
                 {/* Greeting */}
                 <View className="mt-2 mb-6">
@@ -103,7 +189,7 @@ export default function HomeScreen() {
                 <View className="mb-8">
                     <TouchableOpacity
                         disabled={words.length < 10}
-                        className={`w-full h-20 rounded-[24px] relative overflow-hidden flex-row items-center px-6 shadow-lg transition-transform
+                        className={`w-full h-20 rounded-[24px] border border-gray-300 dark:border-none relative overflow-hidden flex-row items-center px-6 shadow-lg transition-transform
                             ${words.length < 10
                                 ? 'bg-gray-100 dark:bg-white/5 justify-center'
                                 : 'bg-primary shadow-primary/30 active:scale-[0.98] justify-between'
@@ -132,8 +218,23 @@ export default function HomeScreen() {
                 </View>
 
                 {/* My Vocabulary Header */}
-                <View className="mb-5">
-                    <Text className="text-[19px] font-bold text-text-primary dark:text-white mb-4">Kelimelerim</Text>
+                <View
+                    className="mb-5 bg-background-light dark:bg-black pt-2"
+                    onLayout={(event) => {
+                        const layout = event.nativeEvent.layout;
+                        setSectionY(layout.y);
+                    }}
+                >
+                    <View className="flex-row justify-between items-center mb-4">
+                        <Text className="text-[19px] font-bold text-text-primary dark:text-white">Kelimelerim</Text>
+                        {/* Filter Toggle Button */}
+                        <TouchableOpacity
+                            onPress={() => setShowFilters(!showFilters)}
+                            className={`p-2 rounded-full ${showFilters || filterType !== 'all' ? 'bg-primary/10' : 'bg-gray-100 dark:bg-white/5'}`}
+                        >
+                            <SlidersHorizontal size={20} color={showFilters || filterType !== 'all' ? '#4F46E5' : (isDark ? '#9CA3AF' : '#6B7280')} />
+                        </TouchableOpacity>
+                    </View>
 
                     {/* Search Bar */}
                     <View className="relative mb-4">
@@ -141,33 +242,130 @@ export default function HomeScreen() {
                             <Search size={20} color="#9CA3AF" />
                         </View>
                         <TextInput
-                            placeholder="Kayıtlı kelimelerde ara..."
+                            onFocus={handleSearchFocus}
+                            placeholder="Kelime veya anlam ara..."
                             placeholderTextColor="#6B7280"
-                            className="w-full h-12 bg-gray-100/50 dark:bg-white/5 rounded-2xl pl-12 pr-4 text-[15px] text-text-primary dark:text-white border border-transparent focus:border-primary/50"
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
+                            className="w-full h-12 bg-gray-100/50 dark:bg-white/5 rounded-2xl pl-12 pr-10 text-[15px] text-text-primary dark:text-white border border-transparent focus:border-primary/50"
                         />
+                        {searchQuery.length > 0 && (
+                            <TouchableOpacity
+                                onPress={() => setSearchQuery('')}
+                                className="absolute right-3 top-3 p-1 rounded-full bg-gray-200 dark:bg-white/10"
+                            >
+                                <X size={14} color={isDark ? '#D1D5DB' : '#6B7280'} />
+                            </TouchableOpacity>
+                        )}
                     </View>
 
-                    {/* Filters */}
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2.5 pb-2">
-                        <TouchableOpacity className="px-5 py-2 rounded-full bg-primary shadow-sm">
-                            <Text className="text-[13px] font-medium text-white">Tümü</Text>
-                        </TouchableOpacity>
-                        {['Favoriler', 'En Yeniler', 'Hatalar'].map(filter => (
-                            <TouchableOpacity key={filter} className="px-5 py-2 rounded-full bg-white dark:bg-[#1C1C1E] border border-gray-100 dark:border-white/10">
-                                <Text className="text-[13px] font-medium text-gray-500 dark:text-gray-400">{filter}</Text>
-                            </TouchableOpacity>
-                        ))}
-                    </ScrollView>
+                    {/* Active Filters & Sort Panel */}
+                    {(showFilters || filterType !== 'all') && (
+                        <View className="mb-4 gap-4 bg-white dark:bg-[#1C1C1E] p-4 rounded-3xl border border-gray-100 dark:border-white/5">
+
+                            {/* Sorting Section */}
+                            <View>
+                                <Text className="text-[12px] font-bold text-gray-400 dark:text-gray-500 mb-2 uppercase tracking-wider">Sıralama</Text>
+                                <View className="bg-gray-50 dark:bg-white/5 rounded-xl border border-gray-100 dark:border-white/10 overflow-hidden">
+                                    <RNPickerSelect
+                                        onValueChange={(value) => value && setSortBy(value)}
+                                        items={[
+                                            { label: 'En Yeni', value: 'date_desc' },
+                                            { label: 'En Eski', value: 'date_asc' },
+                                            { label: 'A-Z', value: 'alpha_asc' },
+                                            { label: 'Z-A', value: 'alpha_desc' },
+                                        ]}
+                                        value={sortBy}
+                                        placeholder={{}}
+                                        useNativeAndroidPickerStyle={false}
+                                        darkTheme={isDark}
+                                        style={{
+                                            inputIOS: {
+                                                paddingHorizontal: 16,
+                                                paddingVertical: 12,
+                                                fontSize: 14,
+                                                color: isDark ? '#D1D5DB' : '#4B5563',
+                                                fontWeight: '500',
+                                            },
+                                            inputAndroid: {
+                                                paddingHorizontal: 16,
+                                                paddingVertical: 12,
+                                                fontSize: 14,
+                                                color: isDark ? '#D1D5DB' : '#4B5563',
+                                                fontWeight: '500',
+                                            },
+                                            iconContainer: {
+                                                top: 12,
+                                                right: 12,
+                                            }
+                                        }}
+                                        Icon={() => <ChevronRight size={16} color="#9CA3AF" />}
+                                    >
+                                        <View className="flex-row items-center justify-between px-4 py-3 w-full">
+                                            <View className="flex-row items-center gap-2">
+                                                {sortBy.includes('date') ? <Calendar size={16} color="#6B7280" /> :
+                                                    sortBy.includes('desc') ? <ArrowDownAZ size={16} color="#6B7280" /> : <ArrowUpAZ size={16} color="#6B7280" />}
+                                                <Text className="text-[14px] text-gray-600 dark:text-gray-300 font-medium">{getSortLabel()}</Text>
+                                            </View>
+                                            <ChevronRight size={16} color="#9CA3AF" />
+                                        </View>
+                                    </RNPickerSelect>
+                                </View>
+                            </View>
+
+                            <View className="h-[1px] bg-gray-100 dark:bg-white/5" />
+
+                            {/* Filter Section */}
+                            <View>
+                                <Text className="text-[12px] font-bold text-gray-400 dark:text-gray-500 mb-2 uppercase tracking-wider">Kategoriler ({words.length})</Text>
+                                <View className="flex-row flex-wrap gap-2">
+                                    {/* All Toggle */}
+                                    <TouchableOpacity
+                                        onPress={() => setFilterType('all')}
+                                        className={`px-3 py-2 rounded-xl border ${filterType === 'all' ? 'bg-primary border-primary' : 'bg-gray-50 dark:bg-white/5 border-gray-100 dark:border-white/10'}`}
+                                    >
+                                        <Text className={`text-[13px] font-medium ${filterType === 'all' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>Tümü</Text>
+                                    </TouchableOpacity>
+
+                                    {/* Dynamic Categories */}
+                                    {[
+                                        { id: 'Noun', label: 'İsim' },
+                                        { id: 'Verb', label: 'Fiil' },
+                                        { id: 'Adjective', label: 'Sıfat' },
+                                        { id: 'Adverb', label: 'Zarf' },
+                                        { id: 'Phrase', label: 'Kalıp' },
+                                    ].filter(cat => words.some(w => w.type === cat.id)).map((cat) => (
+                                        <TouchableOpacity
+                                            key={cat.id}
+                                            onPress={() => setFilterType(cat.id as FilterType)}
+                                            className={`px-3 py-2 rounded-xl border ${filterType === cat.id ? 'bg-primary border-primary' : 'bg-gray-50 dark:bg-white/5 border-gray-100 dark:border-white/10'}`}
+                                        >
+                                            <Text className={`text-[13px] font-medium ${filterType === cat.id ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
+                                                {cat.label} <Text className="text-[10px] opacity-60">({words.filter(w => w.type === cat.id).length})</Text>
+                                            </Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            </View>
+                        </View>
+                    )}
                 </View>
 
                 {/* Word List */}
-                <View className="pb-8">
+                <View className="pb-8" style={{ minHeight: height }}>
                     {words.length === 0 ? (
                         <View className="bg-white dark:bg-[#1C1C1E] rounded-[24px] p-8 items-center justify-center shadow-sm border border-gray-100 dark:border-white/5">
                             <Text className="text-gray-400 text-center">Henüz kelime eklemediniz.</Text>
                         </View>
+                    ) : filteredWords.length === 0 ? (
+                        <View className="bg-white dark:bg-[#1C1C1E] rounded-[24px] p-8 items-center justify-center shadow-sm border border-gray-100 dark:border-white/5">
+                            <Text className="text-gray-400 text-center">Aradığınız kriterlere uygun kelime bulunamadı.</Text>
+                            <TouchableOpacity onPress={() => { setSearchQuery(''); setFilterType('all'); }} className="mt-4 px-4 py-2 bg-gray-100 dark:bg-white/10 rounded-lg">
+                                <Text className="text-sm font-semibold text-gray-600 dark:text-gray-300">Filtreleri Temizle</Text>
+                            </TouchableOpacity>
+                        </View>
                     ) : (
-                        words.map((item, index) => (
+                        filteredWords.map((item, index) => (
                             <View key={item.id} className="mb-3 rounded-[20px] overflow-hidden shadow-sm bg-white dark:bg-[#1C1C1E] border border-gray-100 dark:border-white/5">
                                 <Swipeable
                                     renderRightActions={(progress, dragX) => (

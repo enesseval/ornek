@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Keyboard, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import { AIAnalysisResult, GeminiService } from '../services/gemini';
+import { AIAnalysisResult, analyzeWordWithOpenRouter } from '../services/openrouter';
 import { useOnboardingStore } from '../store/onboarding-store';
 import { useWordStore } from '../store/word-store';
 
@@ -47,7 +47,7 @@ export default function AddWordModal() {
     const [wordInput, setWordInput] = useState('');
     const [aiData, setAiData] = useState<AIAnalysisResult | null>(null);
 
-    const { nativeLanguage, targetLanguage, interests, level } = useOnboardingStore();
+    const { nativeLanguage, targetLanguage, interests, level, age, gender } = useOnboardingStore();
     const { addWord } = useWordStore();
 
     // Pulse Animation for Loading
@@ -81,12 +81,14 @@ export default function AddWordModal() {
 
             console.log(`Analyzing: ${wordInput} (${nLang} -> ${tLang})`);
 
-            const result = await GeminiService.analyzeWordFull(
+            const result = await analyzeWordWithOpenRouter(
                 wordInput,
                 nLang,
                 tLang,
                 level,
-                interests
+                interests,
+                age,
+                gender
             );
 
             console.log('Result:', result);
@@ -260,9 +262,7 @@ export default function AddWordModal() {
                     {/* Drag Handle & Header */}
                     <View style={styles.header}>
                         <View style={{ width: 48, height: 6, borderRadius: 3, backgroundColor: isDark ? 'rgba(255,255,255,0.2)' : '#E5E7EB' }} />
-                        <TouchableOpacity onPress={router.back} style={styles.closeButton}>
-                            <X size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
-                        </TouchableOpacity>
+
                     </View>
 
                     {/* Main Scrollable Content */}
@@ -284,7 +284,7 @@ export default function AddWordModal() {
                                     backgroundColor: isDark ? '#1F2937' : 'white',
                                     borderRadius: 16,
                                     paddingHorizontal: 16,
-                                    paddingVertical: 14,
+                                    paddingVertical: 10,
                                     borderWidth: 1,
                                     borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
                                     shadowColor: '#000',
@@ -292,9 +292,9 @@ export default function AddWordModal() {
                                     shadowOpacity: 0.05,
                                     shadowRadius: 4,
                                 }}>
-                                    <Search size={22} color={isDark ? '#9CA3AF' : '#9CA3AF'} style={{ marginRight: 12 }} />
+                                    <Search size={24} color={isDark ? '#9CA3AF' : '#9CA3AF'} style={{ marginRight: 12 }} />
                                     <TextInput
-                                        style={{ flex: 1, fontSize: 18, color: isDark ? 'white' : '#111827', fontWeight: '500' }}
+                                        style={{ height: 36, flex: 1, fontSize: 18, color: isDark ? 'white' : '#111827', fontWeight: '500' }}
                                         placeholder="Kelime yazın..."
                                         placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
                                         value={wordInput}
@@ -302,6 +302,7 @@ export default function AddWordModal() {
                                         onSubmitEditing={handleSearch}
                                         autoFocus
                                         returnKeyType="search"
+
                                     />
                                     {wordInput.length > 0 && (
                                         <TouchableOpacity

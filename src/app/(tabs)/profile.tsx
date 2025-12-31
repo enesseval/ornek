@@ -198,13 +198,7 @@ export default function ProfileScreen() {
                     </View>
                 </View>
 
-                import {useColorScheme} from 'nativewind';
-                // ... imports
 
-                // ... inside ProfileScreen component
-                const {colorScheme, setColorScheme} = useColorScheme();
-
-                // ... inside return (above "Hesap" section or "Edit Profile" section)
                 {/* Appearance Section */}
                 <View className="px-4 mb-4">
                     <Text className="text-[12px] font-bold text-text-muted-light dark:text-text-muted-dark uppercase tracking-wider mb-2 ml-1">
@@ -230,9 +224,9 @@ export default function ProfileScreen() {
                         {/* System Option */}
                         <TouchableOpacity
                             onPress={() => setColorScheme('system')}
-                            className={`flex-1 py-2.5 rounded-xl items-center justify-center ${colorScheme === 'system' ? 'bg-gray-100 dark:bg-white/10' : ''}`}
+                            className={`flex-1 py-2.5 rounded-xl items-center justify-center ${(colorScheme as any) === 'system' ? 'bg-gray-100 dark:bg-white/10' : ''}`}
                         >
-                            <Text className={`font-medium ${colorScheme === 'system' ? 'text-primary' : 'text-gray-500 dark:text-gray-400'}`}>Sistem</Text>
+                            <Text className={`font-medium ${(colorScheme as any) === 'system' ? 'text-primary' : 'text-gray-500 dark:text-gray-400'}`}>Sistem</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -272,6 +266,9 @@ export default function ProfileScreen() {
                     <Text className="text-center text-[11px] text-gray-400 mt-4">
                         Versiyon 1.0.0 (Build 1)
                     </Text>
+                    <TouchableOpacity onPress={() => router.push('/dev/db-viewer')} className="mt-4 active:opacity-50">
+                        <Text className="text-center text-[10px] text-gray-300 dark:text-gray-700">Geliştirici Araçları</Text>
+                    </TouchableOpacity>
                 </View>
 
             </ScrollView>

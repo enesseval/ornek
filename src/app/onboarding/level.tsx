@@ -81,11 +81,11 @@ export default function LevelSelectionScreen() {
                             >
                                 <View className="flex-row items-center justify-between mb-1">
                                     <View className="flex-row items-center gap-3">
-                                        <View className={`w-10 h-10 rounded-full items-center justify-center ${isSelected ? 'bg-primary' : 'bg-gray-100 dark:bg-white/10'}`}>
+                                        <View className={`w-10 h-10 md:w-14 md:h-14 rounded-full items-center justify-center ${isSelected ? 'bg-primary' : 'bg-gray-100 dark:bg-white/10'}`}>
                                             {level.code === 'UNSURE' ? (
                                                 <HelpCircle size={16} color={isSelected ? 'white' : '#9CA3AF'} />
                                             ) : (
-                                                <Text className={`text-[12px] font-bold text-center ${isSelected ? 'text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                                                <Text className={`text-[12px] font-medium text-center ${isSelected ? 'text-white' : 'text-gray-500 dark:text-gray-400'}`}>
                                                     {level.sub}
                                                 </Text>
                                             )}

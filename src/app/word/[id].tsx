@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
-import { Volume2, X } from 'lucide-react-native';
+import { Volume2 } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -102,9 +103,7 @@ export default function WordDetailScreen() {
                     {/* Header / Close Button */}
                     <View style={styles.header}>
                         <View style={{ width: 48, height: 6, borderRadius: 3, backgroundColor: isDark ? 'rgba(255,255,255,0.2)' : '#E5E7EB' }} />
-                        <TouchableOpacity onPress={() => router.back()} style={styles.closeButton}>
-                            <X size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
-                        </TouchableOpacity>
+
                     </View>
 
                     <ScrollView
@@ -127,7 +126,13 @@ export default function WordDetailScreen() {
                             {/* Audio & Chips */}
                             <View style={{ flexDirection: 'column', gap: 16, alignItems: 'center', marginBottom: 32 }}>
                                 {/* Audio Pill */}
-                                <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 20, paddingVertical: 8, borderRadius: 999, backgroundColor: isDark ? '#1F2937' : 'white', borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8 }}>
+                                <TouchableOpacity
+                                    onPress={() => Speech.speak(word.text, {
+                                        language: word.targetLanguage || 'en-US',
+                                        rate: 0.9,
+                                    })}
+                                    style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 20, paddingVertical: 8, borderRadius: 999, backgroundColor: isDark ? '#1F2937' : 'white', borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8 }}
+                                >
                                     <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#135bec', alignItems: 'center', justifyContent: 'center', marginRight: 12, shadowColor: '#135bec', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 6 }}>
                                         <Volume2 size={20} color="white" />
                                     </View>
@@ -137,7 +142,7 @@ export default function WordDetailScreen() {
                                             {word.phonetic || '/.../'}
                                         </Text>
                                     </View>
-                                </View>
+                                </TouchableOpacity>
 
                                 {/* Meta Chips */}
                                 <View style={{ flexDirection: 'row', gap: 8 }}>
