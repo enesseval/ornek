@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs, usePathname, useRouter } from 'expo-router';
-import { BarChart2, Home, Plus } from 'lucide-react-native';
+import { Home, Plus } from 'lucide-react-native';
 
 import { useEffect, useRef } from 'react';
 import {
@@ -107,19 +107,7 @@ export default function TabLayout() {
                 }}
             />
 
-            {/* STATS */}
-            <Tabs.Screen
-                name="stats"
-                options={{
-                    tabBarButton: ({ onPress }) => (
-                        <TabButton
-                            active={pathname === '/stats'}
-                            onPress={onPress}
-                            icon={<BarChart2 size={22} color="#fff" />}
-                        />
-                    ),
-                }}
-            />
+
 
             <Tabs.Screen name="profile" options={{ href: null }} />
         </Tabs>

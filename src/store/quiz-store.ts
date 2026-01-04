@@ -33,15 +33,15 @@ export const useQuizStore = create<QuizStoreState>()(
                 });
             },
 
-            submitAnswer: (questionId, answer, isCorrect, timeTaken) => set((state) => {
+            submitAnswer: (questionId, answer, isCorrect) => set((state) => {
                 if (!state.activeQuiz) return state;
-                console.log('[QuizStore] Answer Submitted:', answer, isCorrect ? 'Correct' : 'Wrong');
+                console.log('[QuizStore] Answer:', isCorrect ? 'Correct' : 'Wrong');
                 return {
                     activeQuiz: {
                         ...state.activeQuiz,
                         answers: {
                             ...state.activeQuiz.answers,
-                            [questionId]: { answer, isCorrect, timeTaken }
+                            [questionId]: { answer, isCorrect }
                         }
                     }
                 };
@@ -68,10 +68,8 @@ export const useQuizStore = create<QuizStoreState>()(
                 return {
                     activeQuiz: null,
                     lastResult: result || {
-                        // Mock result if none provided
-                        xpEarned: 50,
-                        correctCount: 8,
-                        totalQuestions: 10
+                        correctCount: 0,
+                        totalQuestions: 0
                     }
                 };
             }),

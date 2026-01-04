@@ -1,14 +1,15 @@
+import { MOCK_PACKS, WordPack } from '@/constants/packs';
 import { FilterType, useWordList } from '@/hooks/useWordList';
 import { useOnboardingStore } from '@/store/onboarding-store';
+import { useWordStore } from '@/store/word-store';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowDownAZ, ArrowUpAZ, Calendar, ChevronRight, Flag, Flame, Play, Search, SlidersHorizontal, Trash2, X } from 'lucide-react-native';
+import { ArrowDownAZ, ArrowUpAZ, Calendar, ChevronRight, Play, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Image, ScrollView, Text, TextInput, TouchableOpacity, View, useColorScheme, useWindowDimensions } from 'react-native';
+import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
 import RNPickerSelect from 'react-native-picker-select';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 const TYPE_MAP: Record<string, string> = {
     'Noun': 'İsim',
@@ -46,6 +47,18 @@ export default function HomeScreen() {
         handleDeleteWord
     } = useWordList();
 
+    // Direct store access for adding words (Pack logic)
+    const { addWords } = useWordStore();
+
+    const handleAddPack = (pack: WordPack) => {
+        addWords(pack.words);
+        Alert.alert(
+            "Paket Eklendi",
+            `"${pack.title}" paketindeki kelimeler cephaneliğine eklendi.`,
+            [{ text: "Tamam" }]
+        );
+    };
+
     const scrollViewRef = React.useRef<ScrollView>(null);
     const [sectionY, setSectionY] = useState(0);
 
@@ -60,111 +73,75 @@ export default function HomeScreen() {
     return (
         <View className="flex-1 bg-background-light dark:bg-black">
             <StatusBar style="auto" />
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
 
-            {/* Header */}
-            <SafeAreaView edges={['top']} className="px-6 pb-2 bg-background-light/95 dark:bg-black/95 z-30">
-                <View className="flex-row justify-between items-center py-2">
-                    {/* Streak Badge */}
-                    <View className="flex-row items-center gap-2 bg-white dark:bg-[#1C1C1E] rounded-full pl-3 pr-4 py-1.5 shadow-sm border border-gray-100 dark:border-white/10">
-                        <View className="w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-500/20 items-center justify-center">
-                            <Flame size={16} color="#FF9F0A" fill="#FF9F0A" />
-                        </View>
-                        <Text className="text-[14px] font-bold text-text-primary dark:text-white">14</Text>
-                    </View>
-
-                    {/* Profile Image */}
-                    <TouchableOpacity
-                        onPress={() => router.push('/(tabs)/profile')}
-                        className="h-11 w-11 rounded-full overflow-hidden border-2 border-white dark:border-[#1C1C1E] shadow-sm"
-                    >
-                        <Image
-                            source={
-                                profileImage
-                                    ? { uri: profileImage }
-                                    : gender === 'female'
-                                        ? require('../../../assets/girl.png')
-                                        : gender === 'male'
-                                            ? require('../../../assets/boy.png')
-                                            : require('../../../assets/boy.png')
-                            }
-                            className="w-full h-full"
-                        />
-                    </TouchableOpacity>
-                </View>
-            </SafeAreaView>
-
-            <ScrollView
-                ref={scrollViewRef}
-                className="flex-1 px-6"
-                contentContainerStyle={{ paddingBottom: 100 }}
-                showsVerticalScrollIndicator={false}
-                stickyHeaderIndices={[3]} // Stick the My Vocabulary section
-            >
-
-                {/* Greeting */}
-                <View className="mt-2 mb-6">
-                    <Text className="text-[32px] leading-[1.15] font-bold text-text-primary dark:text-white font-display">
-                        Öğrenmeye hazır mısın,{"\n"}
-                        <Text className="text-gray-500 dark:text-gray-400">
-                            {name ? `${name}?` : '?'}
-                        </Text>
-                    </Text>
-                </View>
-
-                {/* Daily Goal Card */}
+                {/* Welcome & Review Card */}
                 <View className="bg-white dark:bg-[#1C1C1E] rounded-[24px] p-6 shadow-sm border border-gray-100 dark:border-white/5 mb-6">
-                    <View className="flex-row justify-between items-start mb-5">
-                        <View>
-                            <Text className="font-bold text-[17px] text-text-primary dark:text-white mb-1">Günlük Hedef</Text>
-                            <Text className="text-[13px] text-gray-500 dark:text-gray-400 font-medium">25 kelimeden 17'si tekrar edildi</Text>
-                        </View>
-                        <View className="h-10 w-10 rounded-full bg-primary/10 dark:bg-primary/20 items-center justify-center">
-                            <Flag size={20} color="#4F46E5" fill="#4F46E5" />
-                        </View>
-                    </View>
+                    <Text className="text-[28px] font-bold text-text-primary dark:text-white mb-2 font-display">
+                        Merhaba, {name || 'Gezgin'}!
+                    </Text>
+                    <Text className="text-[15px] text-gray-500 dark:text-gray-400 leading-relaxed mb-6">
+                        Bugün kelimelerini gözden geçirmek ve hikayeni devam ettirmek için harika bir gün.
+                    </Text>
 
-                    {/* Progress Bar */}
-                    <View className="h-3 w-full bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden mb-4">
-                        <LinearGradient
-                            colors={['#4F46E5', '#818cf8']}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 0 }}
-                            className="h-full rounded-full w-[68%]"
-                        />
-                    </View>
-
-                    {/* Weekly Stats */}
-                    <View className="flex-row justify-between items-center">
-                        <View className="flex-row -space-x-2">
-                            {['P', 'S', 'Ç'].map((day, i) => (
-                                <View key={day} className={`w-8 h-8 rounded-full border-[3px] border-white dark:border-[#1C1C1E] items-center justify-center ${i === 1 ? 'bg-primary z-10' : 'bg-gray-100 dark:bg-gray-800'}`}>
-                                    <Text className={`text-[10px] font-bold ${i === 1 ? 'text-white' : 'text-gray-400'}`}>{day}</Text>
-                                </View>
-                            ))}
-                        </View>
-                        <Text className="text-[13px] font-semibold text-primary">%68 Tamamlandı</Text>
-                    </View>
-                </View>
-
-                {/* Start Quiz Button */}
-                <View className="mb-8">
                     <TouchableOpacity
                         onPress={() => router.push('/quiz/intro' as any)}
-                        className={`w-full h-20 rounded-[24px] border border-gray-300 dark:border-none relative overflow-hidden flex-row items-center px-6 shadow-lg transition-transform bg-primary shadow-primary/30 active:scale-[0.98] justify-between`}
+                        className="w-full h-14 bg-primary rounded-2xl flex-row items-center justify-center space-x-2 active:opacity-90 transition-opacity"
                     >
-                        <>
-                            {/* Glow Fix */}
-                            <View className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
-
-                            <View className="flex-row items-center gap-4">
-                                <View className="w-12 h-12 rounded-full bg-white/20 items-center justify-center border border-white/10">
-                                    <Play size={24} color="white" fill="white" className="ml-1" />
-                                </View>
-                                <Text className="text-[19px] font-bold text-white tracking-tight">Mücadele'ye Başla</Text>
-                            </View>
-                            <ChevronRight size={24} color="white" className="opacity-70" />
-                        </>
+                        <Play size={20} color="white" fill="white" />
+                        <Text className="text-white font-bold text-[16px]">Kelimeleri Gözden Geçir</Text>
                     </TouchableOpacity>
+                </View>
+
+                {/* Daily Drops (Packs) */}
+                <View className="mb-8">
+                    <View className="flex-row justify-between items-end mb-4 px-1">
+                        <View>
+                            <Text className="text-[20px] font-bold text-text-primary dark:text-white">Günün Seçkileri</Text>
+                            <Text className="text-[13px] text-gray-500 dark:text-gray-400 font-medium">Senin için kürate edildi</Text>
+                        </View>
+                    </View>
+
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 24, paddingLeft: 4 }}>
+                        {MOCK_PACKS.map((pack) => (
+                            <TouchableOpacity
+                                key={pack.id}
+                                onPress={() => handleAddPack(pack)}
+                                activeOpacity={0.9}
+                                className="w-[260px] h-[160px] mr-4 rounded-[28px] p-5 justify-between relative overflow-hidden bg-white dark:bg-[#1C1C1E] border border-gray-100 dark:border-white/5 shadow-sm"
+                            >
+                                {/* Gradient Background Hint */}
+                                <LinearGradient
+                                    colors={
+                                        pack.tags.includes('Professional') ? ['#4F46E520', '#4F46E500'] :
+                                            pack.tags.includes('Traveler') ? ['#0EA5E920', '#0EA5E900'] :
+                                                ['#F59E0B20', '#F59E0B00']
+                                    }
+                                    start={{ x: 0, y: 0 }}
+                                    end={{ x: 1, y: 1 }}
+                                    className="absolute top-0 left-0 right-0 bottom-0 opacity-60"
+                                />
+
+                                <View>
+                                    <View className="flex-row justify-between items-start mb-2">
+                                        <View className={`px-2.5 py-1 rounded-lg bg-white/60 dark:bg-white/10 self-start backdrop-blur-md`}>
+                                            <Text className="text-[11px] font-bold text-text-primary dark:text-white uppercase tracking-wide">{pack.level}</Text>
+                                        </View>
+                                        {/* Icon Placeholder or Add Button */}
+                                        <View className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 items-center justify-center">
+                                            <Plus size={18} color={isDark ? 'white' : 'black'} />
+                                        </View>
+                                    </View>
+                                    <View>
+                                        <Text className="text-[19px] font-bold text-text-primary dark:text-white leading-tight mb-1">{pack.title}</Text>
+                                        <Text className="text-[13px] text-text-secondary dark:text-gray-400 leading-tight line-clamp-2" numberOfLines={2}>
+                                            {pack.description}
+                                        </Text>
+                                    </View>
+                                </View>
+                            </TouchableOpacity>
+                        ))}
+                    </ScrollView>
                 </View>
 
                 {/* My Vocabulary Header */}
@@ -354,6 +331,6 @@ export default function HomeScreen() {
                 </View>
 
             </ScrollView>
-        </View>
+        </View >
     );
 }

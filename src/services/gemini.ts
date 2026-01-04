@@ -8,6 +8,19 @@ const MOCK_DECK = [
     { text: "Thank you", translation: "Teşekkürler", type: "phrase", exampleSentences: [{ original: "Thank you very much.", translated: "Çok teşekkür ederim." }] },
 ];
 
+// Storyteller Mode
+export async function generateStoryFromWords(words: any[]): Promise<string> {
+    console.log('[GeminiService] Generating Story for words:', words.map(w => w.text));
+
+    // Simulate delay
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    return `
+    Bir zamanlar, uzak bir diyarda bir **${words[0]?.text || 'kelime'}** yaşardı.
+    Her gün **${words[1]?.text || 'koşmak'}** isterdi ama **${words[2]?.text || 'güzel'}** havalarda bile evde otururdu.
+    `;
+}
+
 export async function fetchStarterDeck(
     nativeLang: string,
     targetLang: string,
@@ -36,45 +49,4 @@ export async function fetchStarterDeck(
         consecutiveCorrect: 0,
         stats: { correct: 0, wrong: 0 }
     }));
-}
-
-
-// Mock Stream Interface
-export async function analyzeWordStream(
-    userInput: string,
-    nativeLang: string,
-    targetLang: string,
-    userLevel: string | null,
-    userInterests: string[],
-    userAge: string | null,
-    userGender: string | null,
-    callbacks: {
-        onMeta: (data: any) => void;
-        onSentence: (data: any) => void;
-        onError: (error: Error) => void;
-        onComplete: () => void;
-    }
-): Promise<void> {
-    console.log('[GeminiService] Mock Stream Request:', userInput);
-
-    setTimeout(() => {
-        callbacks.onMeta({
-            word: userInput,
-            translation: "Mock Translation",
-            definition: "This is a mock definition for UI testing.",
-            type: "noun"
-        });
-    }, 500);
-
-    setTimeout(() => {
-        callbacks.onSentence({
-            original: `This is an example sentence for ${userInput}.`,
-            translated: `Bu ${userInput} için bir örnek cümledir.`,
-            explanation: "Simple explanation."
-        });
-    }, 1500);
-
-    setTimeout(() => {
-        callbacks.onComplete();
-    }, 2500);
 }

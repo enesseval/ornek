@@ -21,7 +21,7 @@ const personas = [
 
 export default function PersonaSelectionScreen() {
     const router = useRouter();
-    const { setInterests } = useOnboardingStore();
+    const { setInterests, setUserPersona } = useOnboardingStore(); // Added setUserPersona
     const [selected, setSelected] = useState<string[]>([]);
 
     const toggleSelection = (id: string) => {
@@ -44,6 +44,20 @@ export default function PersonaSelectionScreen() {
     const handleContinue = () => {
         if (selected.length === 0) return;
         setInterests(selected);
+
+        // Infer Persona (Simple logic: first selection dictates persona for now)
+        // In a real app, this might be a weighted calculation
+        const mainInterest = selected[0];
+        let derivedPersona: 'Professional' | 'Traveler' | 'Student' | 'General' = 'General';
+
+        if (mainInterest === 'business') derivedPersona = 'Professional';
+        if (mainInterest === 'traveler') derivedPersona = 'Traveler';
+        if (mainInterest === 'student') derivedPersona = 'Student';
+        if (mainInterest === 'developer') derivedPersona = 'Professional';
+
+        setUserPersona(derivedPersona);
+        console.log(`[PersonaScreen] Selected: ${selected.join(', ')} -> Persona: ${derivedPersona}`);
+
         // Navigate to next screen (User Info)
         router.push('/onboarding/user-info');
     };

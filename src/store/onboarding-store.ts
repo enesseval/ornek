@@ -13,6 +13,7 @@ interface OnboardingState {
     gender: string;
     goals: string[];
     profileImage: string | null;
+    userPersona: 'Student' | 'Professional' | 'Traveler' | 'General' | null;
 
     completeOnboarding: () => void;
     setNativeLanguage: (lang: string) => void;
@@ -24,6 +25,7 @@ interface OnboardingState {
     setGender: (gender: string) => void;
     setGoals: (goals: string[]) => void;
     setProfileImage: (uri: string | null) => void;
+    setUserPersona: (persona: 'Student' | 'Professional' | 'Traveler' | 'General' | null) => void;
     reset: () => void;
 
     // Hydration state
@@ -42,6 +44,7 @@ export const useOnboardingStore = create<OnboardingState>()(
             name: '',
             age: '',
             gender: '',
+            userPersona: null,
             goals: [],
             profileImage: null,
 
@@ -55,6 +58,7 @@ export const useOnboardingStore = create<OnboardingState>()(
             setGender: (gender) => set({ gender }),
             setGoals: (goals) => set({ goals }),
             setProfileImage: (uri) => set({ profileImage: uri }),
+            setUserPersona: (persona) => set({ userPersona: persona }),
             reset: () => set({
                 isOnboardingCompleted: false,
                 nativeLanguage: 'tr-TR',
@@ -64,6 +68,7 @@ export const useOnboardingStore = create<OnboardingState>()(
                 name: '',
                 age: '',
                 gender: '',
+                userPersona: null,
                 goals: [],
                 profileImage: null
             }),
