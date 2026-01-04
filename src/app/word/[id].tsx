@@ -7,6 +7,7 @@ import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, TouchableWith
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useWordStore } from '../../store/word-store';
+import { getLanguageCode } from '../../utils/language';
 
 export default function WordDetailScreen() {
     const { id } = useLocalSearchParams();
@@ -127,10 +128,12 @@ export default function WordDetailScreen() {
                             <View style={{ flexDirection: 'column', gap: 16, alignItems: 'center', marginBottom: 32 }}>
                                 {/* Audio Pill */}
                                 <TouchableOpacity
-                                    onPress={() => Speech.speak(word.text, {
-                                        language: word.targetLanguage || 'en-US',
-                                        rate: 0.9,
-                                    })}
+                                    onPress={() => {
+                                        Speech.speak(word.text, {
+                                            language: getLanguageCode(word.targetLanguage),
+                                            rate: 0.9,
+                                        })
+                                    }}
                                     style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 20, paddingVertical: 8, borderRadius: 999, backgroundColor: isDark ? '#1F2937' : 'white', borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8 }}
                                 >
                                     <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#135bec', alignItems: 'center', justifyContent: 'center', marginRight: 12, shadowColor: '#135bec', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 6 }}>
@@ -148,7 +151,17 @@ export default function WordDetailScreen() {
                                 <View style={{ flexDirection: 'row', gap: 8 }}>
                                     <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#F3F4F6' }}>
                                         <Text style={{ fontSize: 12, fontWeight: '600', color: isDark ? '#D1D5DB' : '#4B5563' }}>
-                                            {word.type}
+                                            {{
+                                                noun: 'İsim',
+                                                verb: 'Fiil',
+                                                adjective: 'Sıfat',
+                                                adverb: 'Zarf',
+                                                phrase: 'İfade',
+                                                preposition: 'Edat',
+                                                conjunction: 'Bağlaç',
+                                                pronoun: 'Zamir',
+                                                interjection: 'Ünlem'
+                                            }[word.type?.toLowerCase()] || word.type}
                                         </Text>
                                     </View>
                                     {word.level && (

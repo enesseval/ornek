@@ -1,9 +1,8 @@
 import { useOnboardingStore } from '@/store/onboarding-store';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { Image, Text, useColorScheme, View } from 'react-native';
-import Animated, { Easing, FadeInUp, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInUp, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 export default function WelcomeScreen() {
     const colorScheme = useColorScheme();
@@ -47,34 +46,25 @@ export default function WelcomeScreen() {
     }));
 
     return (
-        <View className="flex-1 items-center justify-center bg-white dark:bg-[#101622] overflow-hidden">
-            {/* Soft Background Gradient */}
-            <View className="absolute top-0 left-0 w-full h-full opacity-30">
-                <LinearGradient
-                    colors={isDark ? ['#1e1b4b', '#000000'] : ['#e0e7ff', '#ffffff']}
-                    style={{ flex: 1 }}
-                />
-            </View>
+        <View className="flex-1 items-center justify-center bg-white dark:bg-[#000000] overflow-hidden border ">
 
             {/* Main Content */}
-            <View className="z-10 flex flex-col items-center justify-center gap-8 w-full px-6">
+            <View className="z-10 flex flex-col items-center justify-center gap-8 w-full px-6 -mt-40">
 
                 {/* Logo Container */}
                 <Animated.View style={[animatedLogoStyle]} className="relative items-center justify-center">
-                    {/* Glow behind logo */}
-                    <View className="absolute inset-0 bg-primary/20 dark:bg-primary/30 rounded-full w-40 h-40 blur-2xl opacity-40" />
-
                     <Image
-                        source={require('../../assets/icon.png')}
-                        style={{ width: 140, height: 140, borderRadius: 32 }}
+                        source={require('../../assets/no-bg-logo.png')}
+                        style={{ width: 260, height: 260 }}
                         resizeMode="contain"
                     />
                 </Animated.View>
 
                 {/* Text Section */}
                 <Animated.View entering={FadeInUp.delay(300).duration(800)} className="items-center gap-3">
-                    <Text className="text-slate-900 dark:text-white text-4xl font-extrabold tracking-tight font-display text-center">
-                        VocabAI
+                    <Text className="text-slate-900 dark:text-white text-4xl font-semibold tracking-wider font-display text-center">
+                        Vocab
+                        <Text className="text-primary font-bold tracking-widest">AI</Text>
                     </Text>
                     <Text className="text-slate-500 dark:text-gray-400 text-[16px] font-medium leading-relaxed text-center max-w-[280px] tracking-wide font-display">
                         "Kelime hazineni yapay zeka ile keşfet."
@@ -85,16 +75,52 @@ export default function WelcomeScreen() {
 
             {/* Footer / Loading Indicator */}
             <Animated.View entering={FadeInUp.delay(600).duration(1000)} className="absolute bottom-16 flex flex-col items-center gap-4">
-                <View className="flex-row gap-1.5">
-                    <View className="w-2 h-2 rounded-full bg-primary/40 animate-pulse" />
-                    <View className="w-2 h-2 rounded-full bg-primary/70 animate-pulse delay-75" />
-                    <View className="w-2 h-2 rounded-full bg-primary animate-pulse delay-150" />
-                </View>
-                <Text className="text-[10px] text-gray-400 dark:text-gray-600 font-semibold tracking-[2px] uppercase opacity-60">
+                <LoadingDots />
+                <Text className="text-[10px] text-gray-400 dark:text-gray-300 font-semibold tracking-[2px] uppercase opacity-60">
                     AI Powered Learning
                 </Text>
             </Animated.View>
 
+        </View>
+    );
+}
+
+function LoadingDots() {
+    const Dot = ({ delay }: { delay: number }) => {
+        const opacity = useSharedValue(0.3);
+
+        useEffect(() => {
+            opacity.value = withDelay(
+                delay,
+                withRepeat(
+                    withSequence(
+                        withTiming(1, { duration: 500 }), // Light up
+                        withTiming(4, { duration: 500 }), // Fade out
+                        withTiming(0.2, { duration: 500 })  // Idle wait
+                    ),
+                    -1,
+                    false // Do not reverse, just loop the sequence
+                )
+            );
+        }, []);
+
+        const animatedStyle = useAnimatedStyle(() => ({
+            opacity: opacity.value,
+        }));
+
+        return (
+            <Animated.View
+                style={[animatedStyle]}
+                className="w-2.5 h-2.5 rounded-full bg-[#CFA0C6]"
+            />
+        );
+    };
+
+    return (
+        <View className="flex-row gap-2 h-8 items-center">
+            <Dot delay={0} />
+            <Dot delay={250} />
+            <Dot delay={500} />
         </View>
     );
 }

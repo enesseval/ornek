@@ -13,6 +13,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 type SortType = 'date_desc' | 'date_asc' | 'alpha_asc' | 'alpha_desc';
 type FilterType = 'all' | 'Noun' | 'Verb' | 'Adjective' | 'Adverb' | 'Phrase';
 
+const TYPE_MAP: Record<string, string> = {
+    'Noun': 'İsim',
+    'Verb': 'Fiil',
+    'Adjective': 'Sıfat',
+    'Adverb': 'Zarf',
+    'Phrase': 'Kalıp',
+    'Preposition': 'Edat',
+    'Conjunction': 'Bağlaç',
+    'Pronoun': 'Zamir',
+    'Interjection': 'Ünlem'
+};
+
+const localizeType = (type: string) => TYPE_MAP[type] || type;
+
 export default function HomeScreen() {
     const router = useRouter();
     const { name, gender, profileImage } = useOnboardingStore();
@@ -188,15 +202,16 @@ export default function HomeScreen() {
                 {/* Start Quiz Button */}
                 <View className="mb-8">
                     <TouchableOpacity
-                        disabled={words.length < 10}
+                        disabled={words.length < 5}
+                        onPress={() => router.push('/quiz/intro' as any)}
                         className={`w-full h-20 rounded-[24px] border border-gray-300 dark:border-none relative overflow-hidden flex-row items-center px-6 shadow-lg transition-transform
-                            ${words.length < 10
+                            ${words.length < 5
                                 ? 'bg-gray-100 dark:bg-white/5 justify-center'
                                 : 'bg-primary shadow-primary/30 active:scale-[0.98] justify-between'
                             }
                         `}
                     >
-                        {words.length >= 10 ? (
+                        {words.length >= 5 ? (
                             <>
                                 {/* Glow Fix */}
                                 <View className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
@@ -205,13 +220,13 @@ export default function HomeScreen() {
                                     <View className="w-12 h-12 rounded-full bg-white/20 items-center justify-center border border-white/10">
                                         <Play size={24} color="white" fill="white" className="ml-1" />
                                     </View>
-                                    <Text className="text-[19px] font-bold text-white tracking-tight">Quiz'e Başla</Text>
+                                    <Text className="text-[19px] font-bold text-white tracking-tight">Mücadele'ye Başla</Text>
                                 </View>
                                 <ChevronRight size={24} color="white" className="opacity-70" />
                             </>
                         ) : (
                             <Text className="text-gray-400 dark:text-gray-500 text-[15px] font-medium text-center">
-                                Quiz için {10 - words.length} kelime daha eklemelisiniz
+                                Mücadele için {5 - words.length} kelime daha eklemelisiniz
                             </Text>
                         )}
                     </TouchableOpacity>
@@ -397,7 +412,7 @@ export default function HomeScreen() {
                                             <View className="flex-row items-center gap-2 mb-1.5">
                                                 <Text className="text-[17px] font-bold text-text-primary dark:text-white">{item.text}</Text>
                                                 <View className="bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded-md">
-                                                    <Text className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase">{item.type}</Text>
+                                                    <Text className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase">{localizeType(item.type)}</Text>
                                                 </View>
                                             </View>
                                             <Text className="text-[14px] text-gray-500 dark:text-gray-400 line-clamp-1" numberOfLines={1}>{item.translation}</Text>

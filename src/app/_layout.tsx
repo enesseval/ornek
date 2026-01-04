@@ -61,6 +61,15 @@ export default function RootLayout() {
             gestureEnabled: false
           }}
         />
+        <Stack.Screen
+          name="quiz"
+          options={{
+            presentation: 'transparentModal',
+            animation: 'fade',
+            contentStyle: { backgroundColor: 'transparent' },
+            headerShown: false
+          }}
+        />
       </Stack>
       <StatusBar style="auto" />
     </GestureHandlerRootView>
