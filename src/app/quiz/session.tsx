@@ -105,7 +105,7 @@ export default function QuizSessionScreen() {
                 {
                     text: "Çık", style: "destructive", onPress: () => {
                         useQuizStore.getState().endQuiz('aborted');
-                        router.back();
+                        router.replace('/(tabs)');
                     }
                 }
             ]

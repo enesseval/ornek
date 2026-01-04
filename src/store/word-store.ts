@@ -1,19 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { LearningState } from '../types/quiz';
-
-export interface Meaning {
-    type: string;
-    translation: string;
-    definition?: string;
-    example?: string;
-}
-
-export interface ExampleSentence {
-    original: string;
-    translated: string;
-}
+import { zustandStorage } from '../utils/storage';
 
 export interface Word {
     id: string;
@@ -21,30 +8,25 @@ export interface Word {
     translation: string;
     type: string;
     definition?: string;
-    meanings: Meaning[];
-    exampleSentences: ExampleSentence[];
+    meanings: { type: string; translation: string; example?: string }[];
+    exampleSentences: { original: string; translated: string }[];
     createdAt: string;
     nativeLanguage: string;
     targetLanguage: string;
-    phonetic?: string;
-    level?: string;
-
-    // Learning Stats
-    learningState: LearningState;
-    confidenceScore: number; // 0-100
-    lastReviewDate: number | null; // Timestamp (UTC)
+    // Shell properties (kept for type compatibility with UI, but unused logic)
+    learningState: 'NEW' | 'LEARNING' | 'REVIEW' | 'MASTERED';
+    confidenceScore: number;
+    lastReviewDate: number | null;
     consecutiveCorrect: number;
-    stats: {
-        correct: number;
-        wrong: number;
-    };
+    stats: { correct: number; wrong: number; };
 }
 
 interface WordState {
     words: Word[];
-    addWord: (word: Omit<Word, 'learningState' | 'confidenceScore' | 'lastReviewDate' | 'consecutiveCorrect' | 'stats'>) => void;
+    addWord: (word: any) => void;
+    addWords: (words: any[]) => void;
     removeWord: (id: string) => void;
-    updateWordStats: (id: string, updates: Partial<Word>) => void;
+    updateWordStats: (id: string, updates: any) => void;
     clearWords: () => void;
 }
 
@@ -52,27 +34,25 @@ export const useWordStore = create<WordState>()(
     persist(
         (set) => ({
             words: [],
-            addWord: (wordData) => set((state) => {
-                const newWord: Word = {
-                    ...wordData,
-                    // Default learning values
-                    learningState: 'NEW',
-                    confidenceScore: 0,
-                    lastReviewDate: null,
-                    consecutiveCorrect: 0,
-                    stats: { correct: 0, wrong: 0 }
-                };
-                return { words: [newWord, ...state.words] };
+            addWord: (word) => {
+                console.log('[WordStore] Mock Add Word:', word.text);
+            },
+            addWords: (newWords) => set((state) => {
+                // We actually accept words here to populate the UI from the mock service
+                console.log(`[WordStore] Adding ${newWords.length} words to store.`);
+                return { words: [...newWords, ...state.words] };
             }),
-            removeWord: (id) => set((state) => ({ words: state.words.filter((w) => w.id !== id) })),
-            updateWordStats: (id, updates) => set((state) => ({
-                words: state.words.map((w) => w.id === id ? { ...w, ...updates } : w)
+            removeWord: (id) => set((state) => ({
+                words: state.words.filter((w) => w.id !== id)
             })),
+            updateWordStats: (id, updates) => {
+                console.log('[WordStore] Mock Update Stats', id);
+            },
             clearWords: () => set({ words: [] }),
         }),
         {
             name: 'word-storage',
-            storage: createJSONStorage(() => AsyncStorage),
+            storage: createJSONStorage(() => zustandStorage),
         }
     )
 );

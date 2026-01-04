@@ -1,4 +1,6 @@
 import { useOnboardingStore } from '@/store/onboarding-store';
+import { useQuizStore } from '@/store/quiz-store';
+import { useWordStore } from '@/store/word-store';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -44,6 +46,8 @@ export default function ProfileScreen() {
         name, level, gender, age, interests, profileImage,
         reset, setName, setGender, setAge, setLevel, setInterests, setProfileImage
     } = useOnboardingStore();
+    const clearWords = useWordStore(state => state.clearWords);
+    const clearQuiz = useQuizStore(state => state.clearQuiz);
 
     const { colorScheme, setColorScheme } = useColorScheme();
 
@@ -68,6 +72,8 @@ export default function ProfileScreen() {
                     style: "destructive",
                     onPress: () => {
                         reset();
+                        clearWords();
+                        clearQuiz();
                         router.replace('/onboarding/welcome');
                     }
                 }

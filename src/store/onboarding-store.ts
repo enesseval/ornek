@@ -1,6 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { zustandStorage } from '../utils/storage';
 
 interface OnboardingState {
     isOnboardingCompleted: boolean;
@@ -25,6 +25,10 @@ interface OnboardingState {
     setGoals: (goals: string[]) => void;
     setProfileImage: (uri: string | null) => void;
     reset: () => void;
+
+    // Hydration state
+    _hasHydrated: boolean;
+    setHasHydrated: (state: boolean) => void;
 }
 
 export const useOnboardingStore = create<OnboardingState>()(
@@ -63,10 +67,16 @@ export const useOnboardingStore = create<OnboardingState>()(
                 goals: [],
                 profileImage: null
             }),
+
+            _hasHydrated: false,
+            setHasHydrated: (state) => set({ _hasHydrated: state }),
         }),
         {
             name: 'onboarding-storage',
-            storage: createJSONStorage(() => AsyncStorage),
+            storage: createJSONStorage(() => zustandStorage),
+            onRehydrateStorage: () => (state) => {
+                state?.setHasHydrated(true);
+            },
         }
     )
 );

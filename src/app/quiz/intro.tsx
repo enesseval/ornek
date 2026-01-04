@@ -51,7 +51,7 @@ export default function QuizIntroScreen() {
                 {/* Action Button */}
                 {access.status === 'LOCKED' ? (
                     <TouchableOpacity
-                        onPress={() => router.push('/')} // Assuming this goes to home/add
+                        onPress={() => router.replace('/(tabs)')}
                         className="w-full bg-zinc-900 dark:bg-zinc-700 py-4 rounded-xl items-center shadow-lg"
                     >
                         <Text className="text-white text-lg font-bold">Daha Fazla Kelime Ekle</Text>

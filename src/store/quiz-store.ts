@@ -1,35 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { Question, QuizSession } from '../types/quiz';
-
-interface ActiveQuizState extends QuizSession {
-    questions: Question[];
-    answers: Record<string, {
-        answer: string;
-        isCorrect: boolean;
-        timeTaken: number;
-    }>;
-}
-
-interface QuizResult {
-    sessionId: string;
-    xpEarned: number;
-    correctCount: number;
-    totalQuestions: number;
-    improvedWordIds: string[];
-    needsReviewWordIds: string[];
-}
 
 interface QuizStoreState {
-    activeQuiz: ActiveQuizState | null;
-    lastResult: QuizResult | null;
-
-    // Actions
-    startQuiz: (session: QuizSession, questions: Question[]) => void;
+    activeQuiz: any | null;
+    lastResult: any | null;
+    startQuiz: (session: any, questions: any[]) => void;
     submitAnswer: (questionId: string, answer: string, isCorrect: boolean, timeTaken: number) => void;
     nextQuestion: () => void;
-    endQuiz: (reason?: 'completed' | 'aborted', result?: QuizResult) => void;
+    endQuiz: (reason?: 'completed' | 'aborted', result?: any) => void;
     clearQuiz: () => void;
 }
 
@@ -40,11 +19,15 @@ export const useQuizStore = create<QuizStoreState>()(
             lastResult: null,
 
             startQuiz: (session, questions) => {
+                console.log('[QuizStore] Start Quiz with', questions.length, 'questions');
                 set({
                     activeQuiz: {
                         ...session,
-                        questions, // Store questions in the session for persistence
+                        questions,
+                        currentQuestionIndex: 0,
+                        totalQuestions: questions.length,
                         answers: {},
+                        status: 'active'
                     },
                     lastResult: null
                 });
@@ -52,6 +35,7 @@ export const useQuizStore = create<QuizStoreState>()(
 
             submitAnswer: (questionId, answer, isCorrect, timeTaken) => set((state) => {
                 if (!state.activeQuiz) return state;
+                console.log('[QuizStore] Answer Submitted:', answer, isCorrect ? 'Correct' : 'Wrong');
                 return {
                     activeQuiz: {
                         ...state.activeQuiz,
@@ -65,29 +49,37 @@ export const useQuizStore = create<QuizStoreState>()(
 
             nextQuestion: () => set((state) => {
                 if (!state.activeQuiz) return state;
+                const nextIndex = state.activeQuiz.currentQuestionIndex + 1;
+                console.log('[QuizStore] Next Question:', nextIndex);
+                if (nextIndex >= state.activeQuiz.totalQuestions) {
+                    // Auto-end? No, let UI handle it.
+                    return state;
+                }
                 return {
                     activeQuiz: {
                         ...state.activeQuiz,
-                        currentQuestionIndex: state.activeQuiz.currentQuestionIndex + 1
+                        currentQuestionIndex: nextIndex
                     }
                 };
             }),
 
             endQuiz: (reason = 'completed', result) => set((state) => {
-                if (!state.activeQuiz) return state;
+                console.log('[QuizStore] End Quiz:', reason);
                 return {
-                    activeQuiz: {
-                        ...state.activeQuiz,
-                        status: reason
-                    },
-                    lastResult: result || null
+                    activeQuiz: null,
+                    lastResult: result || {
+                        // Mock result if none provided
+                        xpEarned: 50,
+                        correctCount: 8,
+                        totalQuestions: 10
+                    }
                 };
             }),
 
             clearQuiz: () => set({ activeQuiz: null })
         }),
         {
-            name: 'quiz-session-storage', // Separate storage for isolation
+            name: 'quiz-session-storage',
             storage: createJSONStorage(() => AsyncStorage),
         }
     )

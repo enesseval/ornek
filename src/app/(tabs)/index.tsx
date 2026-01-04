@@ -1,17 +1,14 @@
+import { FilterType, useWordList } from '@/hooks/useWordList';
 import { useOnboardingStore } from '@/store/onboarding-store';
-import { useWordStore } from '@/store/word-store';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ArrowDownAZ, ArrowUpAZ, Calendar, ChevronRight, Flag, Flame, Play, Search, SlidersHorizontal, Trash2, X } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { Alert, Image, ScrollView, Text, TextInput, TouchableOpacity, View, useColorScheme, useWindowDimensions } from 'react-native';
+import React, { useState } from 'react';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
 import RNPickerSelect from 'react-native-picker-select';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-type SortType = 'date_desc' | 'date_asc' | 'alpha_asc' | 'alpha_desc';
-type FilterType = 'all' | 'Noun' | 'Verb' | 'Adjective' | 'Adverb' | 'Phrase';
 
 const TYPE_MAP: Record<string, string> = {
     'Noun': 'İsim',
@@ -30,73 +27,24 @@ const localizeType = (type: string) => TYPE_MAP[type] || type;
 export default function HomeScreen() {
     const router = useRouter();
     const { name, gender, profileImage } = useOnboardingStore();
-    const { words, removeWord } = useWordStore();
     const colorScheme = useColorScheme();
     const isDark = colorScheme === 'dark';
 
-    // State for Search, Sort, and Filter
-    const [searchQuery, setSearchQuery] = useState('');
-    const [sortBy, setSortBy] = useState<SortType>('date_desc');
-    const [filterType, setFilterType] = useState<FilterType>('all');
-
-    // UI toggle states
-    const [showFilters, setShowFilters] = useState(false);
-
-    // Derived State: Filtered and Sorted Words
-    const filteredWords = useMemo(() => {
-        let result = [...words];
-
-        // 1. Search (Target word OR Meaning)
-        if (searchQuery.trim()) {
-            const query = searchQuery.toLowerCase().trim();
-            result = result.filter(w =>
-                w.text.toLowerCase().includes(query) ||
-                w.translation.toLowerCase().includes(query)
-            );
-        }
-
-        // 2. Filter by Type
-        if (filterType !== 'all') {
-            result = result.filter(w => w.type === filterType);
-        }
-
-        // 3. Sort
-        result.sort((a, b) => {
-            switch (sortBy) {
-                case 'date_desc':
-                    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-                case 'date_asc':
-                    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-                case 'alpha_asc':
-                    return a.text.localeCompare(b.text);
-                case 'alpha_desc':
-                    return b.text.localeCompare(a.text);
-                default:
-                    return 0;
-            }
-        });
-
-        return result;
-    }, [words, searchQuery, sortBy, filterType]);
-
-    const toggleSort = () => {
-        const nextSort: Record<SortType, SortType> = {
-            'date_desc': 'date_asc',
-            'date_asc': 'alpha_asc',
-            'alpha_asc': 'alpha_desc',
-            'alpha_desc': 'date_desc'
-        };
-        setSortBy(nextSort[sortBy]);
-    };
-
-    const getSortLabel = () => {
-        switch (sortBy) {
-            case 'date_desc': return 'En Yeni';
-            case 'date_asc': return 'En Eski';
-            case 'alpha_asc': return 'A-Z';
-            case 'alpha_desc': return 'Z-A';
-        }
-    };
+    // Custom Hook logic
+    const {
+        words,
+        filteredWords,
+        searchQuery,
+        setSearchQuery,
+        sortBy,
+        setSortBy,
+        filterType,
+        setFilterType,
+        showFilters,
+        setShowFilters,
+        getSortLabel,
+        handleDeleteWord
+    } = useWordList();
 
     const scrollViewRef = React.useRef<ScrollView>(null);
     const [sectionY, setSectionY] = useState(0);
@@ -151,7 +99,6 @@ export default function HomeScreen() {
                 contentContainerStyle={{ paddingBottom: 100 }}
                 showsVerticalScrollIndicator={false}
                 stickyHeaderIndices={[3]} // Stick the My Vocabulary section
-
             >
 
                 {/* Greeting */}
@@ -202,33 +149,21 @@ export default function HomeScreen() {
                 {/* Start Quiz Button */}
                 <View className="mb-8">
                     <TouchableOpacity
-                        disabled={words.length < 5}
                         onPress={() => router.push('/quiz/intro' as any)}
-                        className={`w-full h-20 rounded-[24px] border border-gray-300 dark:border-none relative overflow-hidden flex-row items-center px-6 shadow-lg transition-transform
-                            ${words.length < 5
-                                ? 'bg-gray-100 dark:bg-white/5 justify-center'
-                                : 'bg-primary shadow-primary/30 active:scale-[0.98] justify-between'
-                            }
-                        `}
+                        className={`w-full h-20 rounded-[24px] border border-gray-300 dark:border-none relative overflow-hidden flex-row items-center px-6 shadow-lg transition-transform bg-primary shadow-primary/30 active:scale-[0.98] justify-between`}
                     >
-                        {words.length >= 5 ? (
-                            <>
-                                {/* Glow Fix */}
-                                <View className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
+                        <>
+                            {/* Glow Fix */}
+                            <View className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
 
-                                <View className="flex-row items-center gap-4">
-                                    <View className="w-12 h-12 rounded-full bg-white/20 items-center justify-center border border-white/10">
-                                        <Play size={24} color="white" fill="white" className="ml-1" />
-                                    </View>
-                                    <Text className="text-[19px] font-bold text-white tracking-tight">Mücadele'ye Başla</Text>
+                            <View className="flex-row items-center gap-4">
+                                <View className="w-12 h-12 rounded-full bg-white/20 items-center justify-center border border-white/10">
+                                    <Play size={24} color="white" fill="white" className="ml-1" />
                                 </View>
-                                <ChevronRight size={24} color="white" className="opacity-70" />
-                            </>
-                        ) : (
-                            <Text className="text-gray-400 dark:text-gray-500 text-[15px] font-medium text-center">
-                                Mücadele için {5 - words.length} kelime daha eklemelisiniz
-                            </Text>
-                        )}
+                                <Text className="text-[19px] font-bold text-white tracking-tight">Mücadele'ye Başla</Text>
+                            </View>
+                            <ChevronRight size={24} color="white" className="opacity-70" />
+                        </>
                     </TouchableOpacity>
                 </View>
 
@@ -386,16 +321,7 @@ export default function HomeScreen() {
                                     renderRightActions={(progress, dragX) => (
                                         <View className="bg-red-500 justify-center items-end pr-6 w-24 h-full">
                                             <TouchableOpacity
-                                                onPress={() => {
-                                                    Alert.alert(
-                                                        "Kelimeyi Sil",
-                                                        `"${item.text}" kelimesini silmek istediğinize emin misiniz?`,
-                                                        [
-                                                            { text: "Vazgeç", style: "cancel" },
-                                                            { text: "Sil", style: "destructive", onPress: () => removeWord(item.id) }
-                                                        ]
-                                                    );
-                                                }}
+                                                onPress={() => handleDeleteWord(item.id, item.text)}
                                                 style={{ width: '100%', height: '100%', alignItems: 'flex-end', justifyContent: 'center' }}
                                             >
                                                 <Trash2 size={24} color="white" />

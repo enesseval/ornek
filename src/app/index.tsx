@@ -25,9 +25,11 @@ export default function WelcomeScreen() {
     }, []);
 
     const router = useRouter();
-    const { isOnboardingCompleted } = useOnboardingStore();
+    const { isOnboardingCompleted, _hasHydrated } = useOnboardingStore();
 
     useEffect(() => {
+        if (!_hasHydrated) return; // Wait for storage to load
+
         // Navigate to onboarding or tabs after 3 seconds
         const timer = setTimeout(() => {
             if (isOnboardingCompleted) {
@@ -38,7 +40,7 @@ export default function WelcomeScreen() {
         }, 3000);
 
         return () => clearTimeout(timer);
-    }, [isOnboardingCompleted]);
+    }, [isOnboardingCompleted, _hasHydrated]);
 
     const animatedLogoStyle = useAnimatedStyle(() => ({
         transform: [{ scale: scale.value }],

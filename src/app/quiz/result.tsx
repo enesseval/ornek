@@ -70,7 +70,7 @@ export default function QuizResultScreen() {
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                        onPress={() => router.back()}
+                        onPress={() => router.replace('/(tabs)')}
                         className="w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 py-4 rounded-xl items-center"
                     >
                         <Text className="text-zinc-900 dark:text-white text-lg font-bold">Ana Sayfaya Dön</Text>

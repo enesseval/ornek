@@ -38,8 +38,9 @@ export default function UserInfoScreen() {
         setGender(selectedGender);
         completeOnboarding();
 
-        // Finish onboarding and go to tabs
-        router.push('/(tabs)');
+        // Finish onboarding and go to success screen
+        router.push('/onboarding/success');
+        // router.push('/(tabs)');
     };
 
     return (
