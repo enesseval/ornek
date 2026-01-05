@@ -1,0 +1,44 @@
+{
+    "greeting": "Good morning",
+    "greeting_prompt": "What story do you want to live today?",
+    "daily_drops": {
+        "title": "Daily Drops",
+        "subtitle": "Curated for you",
+        "added_title": "Pack Added",
+        "added_msg": "Words added to your arsenal."
+    },
+    "my_arsenal": {
+        "title": "My Arsenal",
+        "empty": "No words yet.",
+        "empty_search": "No matches found.",
+        "search_placeholder": "Search word or meaning...",
+        "clear_filters": "Clear Filters",
+        "sort": "SORTING",
+        "filter": "CATEGORIES"
+    },
+    "actions": {
+        "review": "Review Words",
+        "add_manuall": "Add Manually",
+        "shuffle": "Shuffle"
+    },
+    "types": {
+        "noun": "Noun",
+        "verb": "Verb",
+        "adjective": "Adjective",
+        "adverb": "Adverb",
+        "phrase": "Phrase",
+        "preposition": "Preposition",
+        "conjunction": "Conjunction",
+        "pronoun": "Pronoun",
+        "interjection": "Interjection"
+    },
+    "sort_options": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "az": "A-Z",
+        "za": "Z-A"
+    },
+    "filters": {
+        "all": "All"
+    }
+}

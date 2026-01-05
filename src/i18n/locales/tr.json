@@ -1,0 +1,44 @@
+{
+    "greeting": "Günaydın",
+    "greeting_prompt": "Bugün hangi hikayeyi yaşamak istersin?",
+    "daily_drops": {
+        "title": "Günün Seçkileri",
+        "subtitle": "Senin için kürate edildi",
+        "added_title": "Paket Eklendi",
+        "added_msg": "Kelimeler cephaneliğine eklendi."
+    },
+    "my_arsenal": {
+        "title": "Kelimelerim",
+        "empty": "Henüz kelime eklemediniz.",
+        "empty_search": "Aradığınız kriterlere uygun kelime bulunamadı.",
+        "search_placeholder": "Kelime veya anlam ara...",
+        "clear_filters": "Filtreleri Temizle",
+        "sort": "SIRALAMA",
+        "filter": "KATEGORİLER"
+    },
+    "actions": {
+        "review": "Kelimeleri Gözden Geçir",
+        "add_manual": "Elle Ekle",
+        "shuffle": "Karıştır"
+    },
+    "types": {
+        "noun": "İsim",
+        "verb": "Fiil",
+        "adjective": "Sıfat",
+        "adverb": "Zarf",
+        "phrase": "Kalıp",
+        "preposition": "Edat",
+        "conjunction": "Bağlaç",
+        "pronoun": "Zamir",
+        "interjection": "Ünlem"
+    },
+    "sort_options": {
+        "newest": "En Yeni",
+        "oldest": "En Eski",
+        "az": "A-Z",
+        "za": "Z-A"
+    },
+    "filters": {
+        "all": "Tümü"
+    }
+}

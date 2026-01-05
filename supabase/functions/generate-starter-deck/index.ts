@@ -1,4 +1,3 @@
-// Deno native fetch implementation - No external dependencies!
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -19,46 +18,70 @@ Deno.serve(async (req) => {
         }
 
         // 3. Parse Request
-        const { interests, userLevel, nativeLang, targetLang } = await req.json();
+        const { interests, userLevel, nativeLang, targetLang, existingPackTitles } = await req.json();
 
-        // 4. Prepare Prompt
-        const prompt = `You are a strict JSON Generator. 
-        Generate 10 Vocabulary Words for a ${userLevel || 'A1'} learner.
-        Topics: ${interests?.join(', ') || 'General Daily Life'}.
-        Native: ${nativeLang || 'Turkish'}. Target: ${targetLang || 'English'}.
+        // 4. Prepare Prompt (GOD MODE)
+        const prompt = `
+        You are a strictly compliant Database Generator.
         
-        Output STRICT JSON Array. Schema:
-        [
-          {
-            "text": "Apple",
-            "translation": "Elma",
-            "type": "Noun",
-            "definition": "A round fruit with red or green skin.",
-            "exampleSentences": [
-               { "original": "I eat an apple.", "translated": "Ben bir elma yerim." }
-            ]
-          }
-        ]
-        IMPORTANT: Do not use Markdown blocks. Just raw JSON.`;
+        CONTEXT:
+        User Level: ${userLevel || 'B1'}
+        Interests: ${interests?.join(', ') || 'General'}
+        Target Language: ${targetLang || 'English'}
+        FORBIDDEN TITLES (Do NOT use these): ${existingPackTitles?.join(', ') || 'None'}
+        
+        TASK:
+        Generate 1 (ONE) unique vocabulary pack.
+        1. Pick a specific micro-theme NOT in the forbidden list.
+        2. Select 5 words.
+        3. For EACH word, generate EXACTLY 5 Example Sentences (${userLevel} level).
+        
+        REQUIRED JSON SCHEMA:
+        {
+          "title": "Unique Title",
+          "subtitle": "Subtitle",
+          "level": "${userLevel || 'B1'}",
+          "tags": ["tag1", "tag2"],
+          "words": [
+            {
+              "text": "Word",
+              "translation": "Meaning",
+              "type": "noun",
+              "ipa": "/.../",
+              "definition": "...",
+              "exampleSentences": [
+                 { "original": "Sent 1", "translated": "Tr 1" },
+                 { "original": "Sent 2", "translated": "Tr 2" },
+                 { "original": "Sent 3", "translated": "Tr 3" },
+                 { "original": "Sent 4", "translated": "Tr 4" },
+                 { "original": "Sent 5", "translated": "Tr 5" }
+              ]
+            }
+          ]
+        }
+        
+        CRITICAL RULES:
+        - JSON ONLY. No Markdown.
+        - Ensure 5 sentences per word.
+        - Ensure IPA is included.
+        `;
 
-        // 5. Call Google Gemini API (Using Raw Fetch for Speed)
-        // Note: Using gemini-1.5-flash as it is the current stable workhorse.
+        // 5. Call Google Gemini API
         const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     contents: [{ parts: [{ text: prompt }] }],
                     generationConfig: {
-                        temperature: 0.7,
-                        responseMimeType: "application/json" // Force JSON mode
+                        responseMimeType: "application/json"
                     }
                 }),
             }
         );
 
-        // 6. Handle API Errors (Read the body for details!)
+        // 6. Handle API Errors
         if (!response.ok) {
             const errorBody = await response.text();
             throw new Error(`Gemini API Error (${response.status}): ${errorBody}`);
@@ -72,25 +95,22 @@ Deno.serve(async (req) => {
 
         // Clean and Parse JSON
         const cleanJson = textData.replace(/```json/g, '').replace(/```/g, '').trim();
-        const words = JSON.parse(cleanJson);
+        const packData = JSON.parse(cleanJson);
 
         // 8. Return Success
-        return new Response(JSON.stringify(words), {
+        return new Response(JSON.stringify(packData), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             status: 200,
         });
 
     } catch (error) {
-        // 9. Return Error nicely (Status 200 with error flag to prevent client crash, or 500)
-        // We stick to 500 here so your client's "catch" block triggers the Fallback Deck.
         console.error("Function Error:", error.message);
-
         return new Response(JSON.stringify({
             error: true,
             message: error.message
         }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 500, // Client side catch will handle this
+            status: 500,
         });
     }
 });
